@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.log
+*.png
+*.jpg
+*.zip
+*.pem
+*.key
+view-*/
+.cache/
+profiles/
+.DS_Store

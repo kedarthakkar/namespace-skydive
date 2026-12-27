@@ -1,0 +1,18 @@
+{
+  "name": "namespace-skydive",
+  "version": "1.0.0",
+  "description": "Drive Skydive on a private Namespace Mac",
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "dependencies": {
+    "@namespacelabs/sdk": "1.7.0",
+    "@novnc/novnc": "1.7.0",
+    "playwright-core": "1.66.1"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "private": true
+}
