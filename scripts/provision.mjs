@@ -1,13 +1,19 @@
 import { api, cli, spec, validate, read, save, status } from './state.mjs'
 try {
-  if (read('handoff')) console.log('Private sign-in pending. Wait for user confirmation.')
+  if (read('handoff'))
+    console.log('Private sign-in pending. Wait for user confirmation.')
   cli('auth', 'check-login')
   const { devboxes, paginationCursor } = await api.list(
     {},
     { timeoutMs: 12000 },
   )
   if (read('id')) {
-    console.log((await status()).instanceId ? 'running' : 'stopped')
+    const { instanceId } = await status()
+    const session = read('budget')
+    if (!instanceId) console.log('stopped')
+    else if (!session?.end && session?.instance === instanceId)
+      console.log('running')
+    else console.log('Instance allocated. Readiness unconfirmed.')
   } else if (process.argv[2] === 'bind') {
     const id = process.argv[3]
     const match = devboxes.find((d) => d.id === id)
@@ -25,15 +31,27 @@ try {
       timeoutMs: 45000,
     })
     if (!devbox?.id) throw Error()
-    save('id', devbox.id)
     validate(devbox, devbox.id)
+    save('id', devbox.id)
     console.log('Created and bound private Mac')
   } else console.log('No existing Devbox')
 } catch (e) {
-  console.error(
-    'Provision check failed',
-    e.code ?? '',
-    e.message === 'target mismatch' ? 'target mismatch' : '',
+  const size = e.rawMessage?.match(
+    /^volume size (\d+) GB exceeds maximum allowed size of (\d+) GB/,
   )
+  if (size) {
+    console.error(
+      'Requested',
+      size[1],
+      'GiB. Namespace maximum is',
+      size[2],
+      'GiB. Request a limit increase before retrying.',
+    )
+  } else
+    console.error(
+      'Provision check failed',
+      e.code ?? '',
+      e.message === 'target mismatch' ? 'target mismatch' : '',
+    )
   process.exitCode = 1
 }

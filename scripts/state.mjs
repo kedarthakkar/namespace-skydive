@@ -59,8 +59,8 @@ export function spec(site = 'ord') {
         { name: 'macos.purpose', value: 'githubrunner' },
       ],
     },
-    persistenceMode: PersistenceMode.WORKSPACE,
-    volumeSizeGb: 150n,
+    persistenceMode: PersistenceMode.WHOLE_SYSTEM,
+    volumeSizeGb: 650n,
     versionControl: {},
     busyEnsureMinimumDuration: { seconds: 300n },
     activate: false,
@@ -74,7 +74,7 @@ export function validate(d, id) {
     d.name !== s.name ||
     d.accessMode !== s.accessMode ||
     d.ephemeral ||
-    d.spec?.wholeSystemPersistency !== false ||
+    d.spec?.wholeSystemPersistency !== true ||
     d.volumeSizeGb !== s.volumeSizeGb ||
     (d.resolvedImage?.name && d.resolvedImage.name !== 'tahoe') ||
     d.busyEnsureMinimumDuration?.seconds !== 300n ||
@@ -108,6 +108,7 @@ export async function running() {
   if (
     !instanceId ||
     !run?.pid ||
+    run.end ||
     run.id !== id ||
     Date.now() >= run.until ||
     run.instance !== instanceId

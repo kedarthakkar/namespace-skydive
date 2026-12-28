@@ -4,11 +4,12 @@ import { spec, validate } from '../scripts/state.mjs'
 const fixture = () => ({
   ...spec(),
   id: 'sample',
-  spec: { wholeSystemPersistency: false },
+  spec: { wholeSystemPersistency: true },
 })
-test('private workspace only', () => {
+test('private whole-system only', () => {
   const s = spec()
-  assert.equal(s.persistenceMode, 1)
+  assert.equal(s.persistenceMode, 2)
+  assert.equal(s.volumeSizeGb, 650n)
   assert.equal(s.accessMode, 1)
   assert.equal(s.activate, false)
   assert.equal(s.instanceShape.selectors[0].value, '26.x')
@@ -19,10 +20,10 @@ for (const [key, value] of Object.entries({
   id: 'other',
   name: 'other',
   site: 'other',
-  spec: { wholeSystemPersistency: true },
+  spec: { wholeSystemPersistency: false },
   ephemeral: {},
   accessMode: 2,
-  volumeSizeGb: 151n,
+  volumeSizeGb: 649n,
   busyEnsureMinimumDuration: { seconds: 301n },
   resolvedImage: { name: 'sequoia' },
 })) {
@@ -67,3 +68,65 @@ for (const [label, text] of Object.entries({
   'inspect-screen': '',
 }))
   test('screen hint ' + label, () => assert.equal(classify(text), label))
+test('refuse a 600 GiB disk with the default Tahoe image', () => {
+  assert.throws(() => validate({ ...fixture(), volumeSizeGb: 600n }, 'sample'))
+})
+test('refuse workspace persistence even on a large enough disk', () => {
+  const target = fixture()
+  target.spec.wholeSystemPersistency = false
+  assert.throws(() => validate(target, 'sample'))
+})
+test('reject an absent persistence flag', () => {
+  assert.throws(() => validate({ ...fixture(), spec: {} }, 'sample'))
+})
+import { isColdRestart } from '../scripts/policy.mjs'
+const baseline = { id: 'unit', first: 'first', at: 1, stopped: 2 }
+const current = { id: 'unit', instanceId: 'second' }
+const session = { id: 'unit', instance: 'second', start: 3 }
+test('recognize a new boot on the original persistent Mac', () =>
+  assert.ok(isColdRestart(baseline, current, session)))
+for (const [label, prior, now, run] of [
+  [
+    'same boot',
+    baseline,
+    { ...current, instanceId: 'first' },
+    { ...session, instance: 'first' },
+  ],
+  [
+    'replacement Mac',
+    baseline,
+    { ...current, id: 'another' },
+    { ...session, id: 'another' },
+  ],
+  ['missing stop', { ...baseline, stopped: undefined }, current, session],
+  ['stale timer', baseline, current, { ...session, start: 1 }],
+  ['ended session', baseline, current, { ...session, end: 4 }],
+]) {
+  test('reject ' + label, () =>
+    assert.equal(isColdRestart(prior, now, run), false),
+  )
+}
+
+import { create, toJson } from '@bufbuild/protobuf'
+import { DevBoxService } from '@namespacelabs/sdk/proto/namespace/private/devbox/devbox_pb'
+
+for (const site of ['ord', 'iad']) {
+  test('SDK encodes whole-system provisioning at ' + site, () => {
+    const schema = DevBoxService.method.create.input
+    const request = create(schema, spec(site))
+    const wire = toJson(schema, request)
+    assert.equal(wire.site, site)
+    assert.equal(wire.accessMode, 'USER_PRIVATE')
+    assert.equal(wire.persistenceMode, 'PERSISTENCE_MODE_WHOLE_SYSTEM')
+    assert.equal(wire.volumeSizeGb, '650')
+    assert.equal(wire.busyEnsureMinimumDuration, '300s')
+    assert.equal(request.activate, false)
+    assert.deepEqual(wire.versionControl, {})
+  })
+}
+test('explicit stop margin for a short session', () => {
+  assert.equal(minutes(348, 6, 288, 3), 7)
+  for (const reserve of [2, -1, Infinity, 'invalid', 0.5]) {
+    assert.throws(() => minutes(348, 6, 288, reserve))
+  }
+})

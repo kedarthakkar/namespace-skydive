@@ -1,8 +1,11 @@
-export function minutes(cap, rate, spent) {
-  const mins = Math.floor((Number(cap) - spent) / Number(rate)) - 10
+export function minutes(cap, rate, spent, reserve = 10) {
+  const mins =
+    Math.floor((Number(cap) - spent) / Number(rate)) - Number(reserve)
   if (
     !Number.isSafeInteger(+cap) ||
     !Number.isSafeInteger(+rate) ||
+    !Number.isSafeInteger(+reserve) ||
+    +reserve < 3 ||
     +rate < 1 ||
     !Number.isSafeInteger(spent) ||
     spent < 0 ||
@@ -37,4 +40,19 @@ export function classify(text) {
   )
     return 'inspect-result'
   return 'inspect-screen'
+}
+
+export function isColdRestart(baseline, current, session) {
+  return Boolean(
+    baseline?.first &&
+      baseline.id &&
+      baseline.id === current.id &&
+      baseline.at < baseline.stopped &&
+      current.instanceId &&
+      current.instanceId !== baseline.first &&
+      session?.instance === current.instanceId &&
+      session.id === current.id &&
+      !session.end &&
+      session.start >= baseline.stopped,
+  )
 }

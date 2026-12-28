@@ -29,7 +29,7 @@ async function stop() {
   }
   throw Error('shutdown')
 }
-async function main([cmd, cap, rate]) {
+async function main([cmd, cap, rate, reserve]) {
   if (cmd === 'stop') return stop()
   if (cmd === 'handoff') {
     save('handoff', true)
@@ -44,7 +44,10 @@ async function main([cmd, cap, rate]) {
     const b = read('budget')
     if (!b) return console.log('No local budget history')
     const elapsed = b.end ? 0 : Math.ceil((Date.now() - b.start) / minute)
-    console.log('Estimated cumulative compute cents', b.spent + elapsed * b.rate)
+    console.log(
+      'Estimated cumulative compute cents',
+      b.spent + elapsed * b.rate,
+    )
     if (!b.end) console.log('Stop by', new Date(b.until).toISOString())
     return
   }
@@ -75,7 +78,7 @@ async function main([cmd, cap, rate]) {
       if (old && !old.end) throw Error('unresolved session')
       if (cmd === 'adopt' && !instanceId) throw Error('not running')
       const spent = old?.spent ?? 0
-      const mins = minutes(cap, rate, spent)
+      const mins = minutes(cap, rate, spent, reserve)
       const start = Date.now(),
         until = start + mins * minute
       save('budget', { id, spent, rate: +rate, start, until })

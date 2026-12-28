@@ -1,6 +1,6 @@
 # namespace-skydive
 
-Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Cloud workspace. Cloud must stay active during execution. Your laptop can sleep once the remote Mac is signed in and permissions are set. A cold start may require private sign-in and consent again.
+Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Cloud workspace. Cloud must stay active during execution. Your laptop can sleep once the remote Mac is signed in and permissions are set. Whole-system persistence retained the app, login and Skydive permissions across a tested cold start. Expired sessions, updates or revoked permissions may still require private sign-in or consent.
 
 ## Install
 
@@ -23,7 +23,7 @@ Complete the CLI verification in a private browser. Never paste secrets into cha
 
 ## Limits
 
-Only one operator and one task at a time. Standard workspace storage keeps the app when available. Desktop privacy permissions and app login can be lost. No public desktop endpoint is created. Local timers depend on a running Cloud environment. Namespace idle shutdown is a fallback. Estimates exclude storage, taxes and rate changes. Check the provider console after interruptions. The helper does not purchase services or delete disks.
+Only one operator and one task at a time. The default Tahoe image needs a 650 GiB whole-system volume. A workspace capped at 600 GiB needs a quota increase. The disk can retain account sessions and other personal data. Keep it private and confirm retention after a cold start. Namespace bills used storage even when stopped. See [pricing](https://namespace.so/pricing). No public desktop endpoint is created. Local timers depend on a running Cloud environment. Namespace idle shutdown is a fallback. Estimates exclude storage, taxes and rate changes. Check the provider console after interruptions. The helper does not purchase services or delete disks.
 
 ## Discovery and troubleshooting
 
@@ -42,7 +42,9 @@ Run `npm test` offline after installation. The tests check target restrictions, 
 
 ## Live verification runbook
 
-A fresh agent tested the following workflow on Tahoe with Node 24 and Namespace devbox 0.0.216. The Mac was already running, signed in and authorized. After a cold boot follow the setup steps in SKILL.md first.
+Tested on Node 24 and Namespace devbox 0.0.216. The same private 650 GiB whole-system Tahoe Devbox was shut down and started with a new instance ID. ChatGPT reopened signed in. A fresh Codex agent found this skill, connected to the restarted Mac and used Skydive to check ESPN’s NBA scoreboard without reinstalling, signing in or granting permissions again. The first draft stayed empty. After reconnecting, the agent verified the draft, submitted once, reconnected to verify the result and shut down the Mac. The test covered a scoreboard with upcoming games only.
+
+The restart was supervised separately from the fresh agent’s task. For future cold starts, give Codex an authorized compute limit and allow time for startup and shutdown. For example, “Use namespace-skydive on my existing private Mac to check live NBA scores. You may spend up to $2 on compute for this run. Stop the Mac afterward and keep the disk.” Adjust the amount for your budget and current pricing.
 
 1. Inspect a new screen with `node scripts/observe.mjs`. Start `node scripts/desktop.mjs interactive` in a PTY and wait for the PNG path.
 2. Click the center of the Skydive Dock icon using the coordinates from that screen. Send `open` for Control+Space. Confirm Skydive in the menu bar. Keep this connection open.

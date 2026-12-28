@@ -6,7 +6,9 @@ const script = fs.readFileSync(new URL('install-mac.sh', import.meta.url))
 const sha = createHash('sha256').update(script).digest('hex')
 const encoded = gzipSync(script).toString('base64')
 // Use the same signing requirement as the installer, including the OpenAI team.
-const requirement = script.toString().match(/codesign --verify --deep --strict -R='([^']+)'/)
+const requirement = script
+  .toString()
+  .match(/codesign --verify --deep --strict -R='([^']+)'/)
 if (!requirement) throw Error('Missing signing requirement')
 const cmd = {
   reopen: `test "$(sw_vers -productVersion | cut -d. -f1)" = 26 && cd ~/workspaces/SkydiveTest && codesign --verify --deep --strict -R='${requirement[1]}' ChatGPT.app && spctl -a -t execute ChatGPT.app && open ChatGPT.app`,
@@ -26,7 +28,7 @@ if (!cmd || process.argv[3] !== 'terminal-focused')
 import { view } from './viewer.mjs'
 try {
   await view(await running(), async (page) => {
-    await page.keyboard.type('                    ', { delay: 100 })
+    await page.keyboard.type(' '.repeat(100), { delay: 100 })
     await page.keyboard.type(cmd, { delay: 12 })
     await page.keyboard.press('Enter', { delay: 100 })
   })
