@@ -9,14 +9,14 @@ A new chat may use a different Cloud computer. Your Mac can still be signed in e
 **Already have a persistent Mac?** Paste this prompt into a Codex chat with shell and network access. Adjust the task and $5 compute limit before sending.
 
 ```text
-Use namespace-skydive. If missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive. Read SKILL.md directly even if the catalog lacks it. Follow its setup instructions in this chat. If Namespace needs authentication, start the login flow yourself, give me the verification link and code, then wait and continue after I approve.
+Use namespace-skydive. If missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh, clone the current release into a new temporary directory and use it without overwriting the old copy. Read SKILL.md directly from the selected directory even if the catalog lacks it. Run bash scripts/setup.sh existing from there. If Namespace needs authentication, start the login flow yourself, give me the verification link and code, then wait and continue after I approve.
 
 Use my existing private Namespace Mac. Do not create or replace a Devbox. Spend up to $5 on compute for this run. Have Skydive check the official Smithsonian website for the opening hours of the National Air and Space Museum in Washington, DC. Reconnect to the desktop, verify the hours against the visible source and include the source link.
 
 Use only Skydive for the lookup. If blocked, report the exact blocker without substituting web search or other automation. Stop the Mac after the run, confirm shutdown and keep the persistent disk.
 ```
 
-**First time provisioning a Mac?** Review the [prerequisites](#prerequisites) and storage costs first. If you authorize creation, replace the first two sentences of the second paragraph with “Check my Namespace inventory. If it is empty, create a private Mac with 650 GiB of whole-system storage. Otherwise, verify the existing Mac before using it.”
+**First time provisioning a Mac?** Review the [prerequisites](#prerequisites) and storage costs first. If you authorize creation, change `setup.sh existing` to `setup.sh inventory` and replace the first two sentences of the second paragraph with “Check my Namespace inventory. If it is empty, create a private Mac with 650 GiB of whole-system storage. Otherwise, verify the existing Mac before using it.”
 
 ## Prerequisites
 
@@ -77,3 +77,9 @@ If Codex reports the skill is unavailable, use the [new chat prompt](#start-in-a
 Run `npm test` after installation to check target selection, budget enforcement, submission safeguards, sign-in isolation and screen hints. These tests do not start a Mac.
 
 For a live check, follow [the cold restart procedure](SKILL.md#whole-system-acceptance-test), then have a fresh Codex chat perform a task. Confirm that the app opens without setup, Skydive acts on the Mac, and the result matches the visible source after reconnecting. Verify shutdown in Namespace.
+
+### What the portability test covered
+
+A fresh agent cloned the public repo into an isolated Linux container with Node 24, Chromium and a read-only Namespace credential. It started without the CLI, npm dependencies, local machine ID or session history. Setup installed dependencies and discovered the stopped Mac. The agent restarted it, submitted a task to Skydive, reconnected, checked the result against the official source and confirmed shutdown.
+
+A separate run with no Namespace credentials reached the real verification link and code. The browser approval step requires the account holder. Automated tests simulate approval, cancellation and failed reauthentication. They do not prove the account holder has authorized a new computer.
