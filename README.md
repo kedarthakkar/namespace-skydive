@@ -2,6 +2,22 @@
 
 Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Cloud workspace. Cloud must stay active during execution. Your laptop can sleep once the remote Mac is signed in and permissions are set. Whole-system persistence retained the app, login and Skydive permissions across a tested cold start. Expired sessions, updates or revoked permissions may still require private sign-in or consent.
 
+## Start in a new Codex chat
+
+A new chat may use a different Cloud computer. Your Mac can still be signed in even when that computer lacks the skill or Namespace credentials.
+
+**Already have a persistent Mac?** Paste this prompt into a Codex chat with shell and network access. Adjust the task and $5 compute limit before sending.
+
+```text
+Use namespace-skydive. If the skill is missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive and run npm ci --ignore-scripts there. Read SKILL.md directly and follow it in this chat, even if the skill is missing from the catalog. Check the README prerequisites and let me sign in privately if needed.
+
+Use my existing private Namespace Mac. Do not create or replace a Devbox. Spend up to $5 on compute for this run. Have Skydive check the official Smithsonian website for the opening hours of the National Air and Space Museum in Washington, DC. Reconnect to the desktop, verify the hours against the visible source and include the source link.
+
+Use only Skydive for the lookup. If blocked, report the exact blocker without substituting web search or other automation. Stop the Mac after the run, confirm shutdown and keep the persistent disk.
+```
+
+**First time provisioning a Mac?** Review the [prerequisites](#prerequisites) and storage costs first. If you authorize creation, replace the first two sentences of the second paragraph with “Check my Namespace inventory. If it is empty, create a private Mac with 650 GiB of whole-system storage. Otherwise, verify the existing Mac before using it.”
+
 ## Prerequisites
 
 - **Namespace account and quota.** Your workspace needs access to private macOS Devboxes and a persistent volume limit of **at least 650 GiB per volume**. The skill requests exactly 650 GiB for the default macOS Tahoe image with `WHOLE_SYSTEM` persistence. A 600 GiB limit is too low. Ask Namespace support to raise the workspace limit before provisioning. In the tested Developer trial, raising the quota resolved the issue without a plan upgrade. Check your own workspace limits.
@@ -27,7 +43,7 @@ Complete the CLI verification in a private browser. Never paste secrets into cha
 
 ## Use
 
-Start a fresh Codex chat and replace the bracketed budget with your limit.
+When the skill is already available, use a shorter prompt and replace the bracketed budget with your limit.
 
 > Use namespace-skydive to check the opening hours on the official website of the Smithsonian National Air and Space Museum in Washington, DC. Verify the hours after reconnecting and include the source. Spend up to [amount] on compute. Stop the Mac afterward and keep the disk.
 
@@ -39,7 +55,7 @@ Use one operator and one task at a time. The disk can retain signed-in sessions 
 
 ## Discovery and troubleshooting
 
-If the Cloud skill catalog is cached, name the skill and include the relative path to .agents/skills/namespace-skydive/SKILL.md. The installed folder must include scripts, package.json and package-lock.json. Avoid copying node_modules between machines.
+If Codex reports the skill is unavailable, use the [new chat prompt](#start-in-a-new-codex-chat). For an existing installation, point Codex directly to `~/.agents/skills/namespace-skydive/SKILL.md` or the project’s `.agents/skills/namespace-skydive/SKILL.md`. The installed folder must include scripts, package.json and package-lock.json. Avoid copying node_modules between machines.
 
 - Run `node scripts/session.mjs cost` to see estimated cumulative compute cents in the current environment. A new Cloud computer has no previous ledger. Deduct spending elsewhere before specifying the cap.
 - Run `node scripts/provision.mjs` to check the bound target without touching the desktop. After a provider idle shutdown, use `node scripts/session.mjs stop` to close an outstanding ledger before another authorized start. The estimate conservatively includes elapsed time until this check.
