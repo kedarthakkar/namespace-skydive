@@ -130,3 +130,19 @@ test('explicit stop margin for a short session', () => {
     assert.throws(() => minutes(348, 6, 288, reserve))
   }
 })
+
+import { existingTarget } from '../scripts/state.mjs'
+test('discover exactly one matching private Mac without a saved ID', () => {
+  assert.equal(existingTarget([fixture()], new Uint8Array()), 'sample')
+})
+for (const [reason, boxes, cursor] of [
+  ['empty inventory', [], []],
+  ['ambiguous inventory', [fixture(), fixture()], []],
+  ['more pages', [fixture()], [1]],
+  ['public target', [{ ...fixture(), accessMode: 2 }], []],
+  ['other machine', [{ ...fixture(), name: 'other' }], []],
+  ['missing identity', [{ ...fixture(), id: '' }], []],
+]) {
+  test('refuse discovery with ' + reason, () =>
+    assert.throws(() => existingTarget(boxes, new Uint8Array(cursor))))
+}

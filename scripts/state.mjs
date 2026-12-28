@@ -14,6 +14,8 @@ import os from 'node:os'
 import path from 'node:path'
 
 process.umask(0o077)
+// The official installer uses this directory, including in fresh non-login shells.
+process.env.PATH += path.delimiter + path.join(os.homedir(), '.local/bin')
 export const dir = path.join(os.homedir(), '.local/state/namespace-skydive')
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
 export function read(key) {
@@ -116,4 +118,13 @@ export async function running() {
     throw Error('inactive')
   process.kill(run.pid, 0)
   return id
+}
+
+// Only allow automatic adoption of an unambiguous private target.
+export function existingTarget(devboxes, cursor) {
+  if (cursor.length || devboxes.length !== 1)
+    throw Error('expected one private Devbox')
+  const [box] = devboxes
+  validate(box, box.id)
+  return box.id
 }

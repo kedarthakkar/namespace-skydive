@@ -3,7 +3,11 @@ import { createConnection } from 'node:net'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { setTimeout as delay } from 'node:timers/promises'
+import { existsSync } from 'node:fs'
 import { dir } from './state.mjs'
+
+export const browserPath = process.env.CHROMIUM ||
+  (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath())
 
 export async function view(id, act) {
   const child = spawn('devbox', ['desktop', 'connect', id, '--no_open'], {
@@ -35,7 +39,7 @@ export async function view(id, act) {
       child.once('exit', () => reject(Error('tunnel ended')))
     })
     browser = await chromium.launch({
-      executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+      executablePath: browserPath,
     })
     const page = await browser.newPage({
       viewport: { width: 2560, height: 1600 },

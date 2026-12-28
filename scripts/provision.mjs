@@ -1,4 +1,4 @@
-import { api, cli, spec, validate, read, save, status } from './state.mjs'
+import { api, cli, spec, validate, read, save, status, existingTarget } from './state.mjs'
 try {
   if (read('handoff'))
     console.log('Private sign-in pending. Wait for user confirmation.')
@@ -7,6 +7,16 @@ try {
     {},
     { timeoutMs: 12000 },
   )
+  if (!read('id') && process.argv[2] === 'existing') {
+    const id = existingTarget(devboxes, paginationCursor)
+    const { devbox, instanceId } = await api.fetch(
+      { idOrName: id, returnActivatedInstance: true }, { timeoutMs: 12000 },
+    )
+    validate(devbox, id)
+    if (instanceId) throw Error('already active, check for another operator')
+    save('id', id)
+    console.log('Bound existing private Mac')
+  }
   if (read('id')) {
     const { instanceId } = await status()
     const session = read('budget')
@@ -51,7 +61,9 @@ try {
     console.error(
       'Provision check failed',
       e.code ?? '',
-      e.message === 'target mismatch' ? 'target mismatch' : '',
+      ['target mismatch', 'expected one private Devbox',
+        'already active, check for another operator'].includes(e.message)
+        ? e.message : 'Check Namespace login and network access',
     )
   process.exitCode = 1
 }

@@ -9,7 +9,7 @@ A new chat may use a different Cloud computer. Your Mac can still be signed in e
 **Already have a persistent Mac?** Paste this prompt into a Codex chat with shell and network access. Adjust the task and $5 compute limit before sending.
 
 ```text
-Use namespace-skydive. If the skill is missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive and run npm ci --ignore-scripts there. Read SKILL.md directly and follow it in this chat, even if the skill is missing from the catalog. Check the README prerequisites and let me sign in privately if needed.
+Use namespace-skydive. If missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive. Read SKILL.md directly even if the catalog lacks it. Follow its setup instructions in this chat. If Namespace needs authentication, start the login flow yourself, give me the verification link and code, then wait and continue after I approve.
 
 Use my existing private Namespace Mac. Do not create or replace a Devbox. Spend up to $5 on compute for this run. Have Skydive check the official Smithsonian website for the opening hours of the National Air and Space Museum in Washington, DC. Reconnect to the desktop, verify the hours against the visible source and include the source link.
 
@@ -22,7 +22,7 @@ Use only Skydive for the lookup. If blocked, report the exact blocker without su
 
 - **Namespace account and quota.** Your workspace needs access to private macOS Devboxes and a persistent volume limit of **at least 650 GiB per volume**. The skill requests exactly 650 GiB for the default macOS Tahoe image with `WHOLE_SYSTEM` persistence. A 600 GiB limit is too low. Ask Namespace support to raise the workspace limit before provisioning. In the tested Developer trial, raising the quota resolved the issue without a plan upgrade. Check your own workspace limits.
 - **Mac capacity.** Allow one private Medium ARM64 Mac with 6 vCPUs, 14 GiB RAM and macOS Tahoe 26.x. The default region is Illinois (`ord`), with Northern Virginia (`iad`) as an alternative. The skill checks existing Devboxes before creating one.
-- **Codex environment.** Use Linux with Node.js 24, npm, Git, the [Namespace Devbox CLI](https://get.namespace.so/devbox/install.sh) and Chromium. Set `CHROMIUM` if the executable is outside `/usr/bin/chromium`. Tesseract is optional for screen hints. Allow network access to Namespace, npm and the official OpenAI app download.
+- **Codex environment.** Use Linux with Node.js 24, npm, Git, the [Namespace Devbox CLI](https://get.namespace.so/devbox/install.sh) and curl. Use system Chromium when available. Set `CHROMIUM` if the executable is outside `/usr/bin/chromium`. Tesseract is optional for screen hints. Allow network access to Namespace, npm and the official OpenAI app download.
 - **Account and consent.** Use a ChatGPT account with Skydive access. On first use, sign in privately on the remote Mac and enable Accessibility and Screen & System Audio Recording for Skydive. Keep the Mac and its disk private.
 - **Budget.** Check [Namespace pricing](https://namespace.so/pricing) and set a compute limit before starting. Allow time for boot and shutdown. **Used storage remains billable while the Mac is stopped.**
 
@@ -33,13 +33,21 @@ For a personal installation, run these commands in the Codex environment. For a 
 ```sh
 git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
 cd ~/.agents/skills/namespace-skydive
-npm ci --ignore-scripts
+bash scripts/setup.sh existing
 npm test
-devbox auth check-login || devbox login --browser=false
-node scripts/provision.mjs
 ```
 
-Complete the CLI verification in a private browser. Never paste secrets into chat. Confirm Namespace pricing, the user's limit and storage charges before starting. See [SKILL.md](SKILL.md) for the full runbook.
+Use `bash scripts/setup.sh inventory` instead if you do not yet have a Mac. Neither command starts compute. Setup installs missing npm dependencies and the Namespace CLI (0.0.216 via the official installer), then checks browser startup. If system Chromium is absent, setup downloads Chromium through Playwright. A minimal Linux image may still need browser system libraries.
+
+### Namespace sign-in across environments
+
+The remote Mac stores ChatGPT and macOS permissions. The Linux computer running Codex needs its own Namespace login to reach that Mac. A public clone contains no credentials.
+
+- **Interactive login** — Setup starts the CLI's browser flow when needed. Open the private link, check that the codes match and approve. Leave setup running. It checks login again before discovery. If the link expires, retry setup.
+- **Reuse** — Keep the same private Codex home, or use a trusted environment's secret manager to mount an authorized Namespace user token file read-only at `$HOME/.config/ns/token.json` before setup. Only use an environment you trust with that account. Leave the parent directory writable for the CLI cache. A token can expire or be revoked. The SDK's `NSC_TOKEN_FILE` alone did not authenticate the tested Devbox CLI. Never paste tokens into chat, Git, images or logs.
+- **Discovery** — With no local binding, existing mode accepts one stopped private Devbox named `namespace-skydive` matching the documented settings. If the inventory is ambiguous, incomplete or active, verify the target and any running work before manual binding. Local budget and submission history do not follow the Mac. Never run two operators concurrently.
+
+See [SKILL.md](SKILL.md) for the full runbook.
 
 ## Use
 
