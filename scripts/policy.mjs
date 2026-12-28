@@ -33,11 +33,7 @@ export function classify(text) {
     return 'needs-review'
   if (/working|thinking|stop task|in progress\.\.\./i.test(text))
     return 'working'
-  if (
-    /task complete|finished|completed|final answer|no (?:nba )?games (?:are )?(?:currently )?(?:live|in progress)/i.test(
-      text,
-    )
-  )
+  if (/task complete|finished|completed|final answer/i.test(text))
     return 'inspect-result'
   return 'inspect-screen'
 }

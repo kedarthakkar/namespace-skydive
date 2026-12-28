@@ -5,19 +5,16 @@ import fs from 'node:fs'
 const script = fs.readFileSync(new URL('install-mac.sh', import.meta.url))
 const sha = createHash('sha256').update(script).digest('hex')
 const encoded = gzipSync(script).toString('base64')
-// Use the same signing requirement as the installer, including the OpenAI team.
-const requirement = script
-  .toString()
-  .match(/codesign --verify --deep --strict -R='([^']+)'/)
-if (!requirement) throw Error('Missing signing requirement')
+// Share path selection and signature checks for both operations.
+const transfer =
+  'f=$(mktemp) && echo ' +
+  encoded +
+  ' | base64 -D | gzip -d > "$f" && echo "' +
+  sha +
+  '  $f" | shasum -a 256 -c - && bash "$f"'
 const cmd = {
-  reopen: `test "$(sw_vers -productVersion | cut -d. -f1)" = 26 && cd ~/workspaces/SkydiveTest && codesign --verify --deep --strict -R='${requirement[1]}' ChatGPT.app && spctl -a -t execute ChatGPT.app && open ChatGPT.app`,
-  install:
-    'f=$(mktemp) && echo ' +
-    encoded +
-    ' | base64 -D | gzip -d > "$f" && echo "' +
-    sha +
-    '  $f" | shasum -a 256 -c - && bash "$f"',
+  reopen: transfer + ' --reopen',
+  install: transfer,
   accessibility:
     'open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"',
   recording:

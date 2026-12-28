@@ -47,7 +47,10 @@ async function main() {
         ].includes(args[0])
       )
         return press(args[0])
-      if (cmd === 'path') return type('~/workspaces/SkydiveTest/ChatGPT.app')
+      if (cmd === 'path')
+        return type('~/workspaces/namespace-skydive/ChatGPT.app')
+      if (cmd === 'legacy-path')
+        return type('~/workspaces/SkydiveTest/ChatGPT.app')
       if (cmd === 'enter' && !task) return press('Enter')
       if (cmd === 'draft' && args.length === 1 && draft(args[0])) {
         begin(dir, id, read('budget').instance, args[0])

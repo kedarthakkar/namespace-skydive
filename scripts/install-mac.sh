@@ -3,7 +3,16 @@ set -eu
 sw_vers -productVersion
 test "$(uname -m)" = arm64
 test "$(sw_vers -productVersion | cut -d. -f1)" = 26
-target="$HOME/workspaces/SkydiveTest"
+target="$HOME/workspaces/namespace-skydive"
+# Reuse early installations without moving the signed app.
+legacy="$HOME/workspaces/SkydiveTest"
+if [ ! -e "$target/ChatGPT.app" ] && [ -e "$legacy/ChatGPT.app" ]; then
+  target="$legacy"
+fi
+if [ "${1:-}" = --reopen ] && [ ! -e "$target/ChatGPT.app" ]; then
+  echo "ChatGPT.app missing" >&2
+  exit 1
+fi
 mkdir -p "$target"
 cd "$target"
 verify() {

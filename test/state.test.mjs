@@ -57,15 +57,15 @@ for (const text of ['', '   ', 'a\nb', '\r', 'a'.repeat(1001), 'a\u001b']) {
   )
 }
 test('single-line draft', () =>
-  assert.ok(draft('Use Safari to check the live NBA scoreboard.')))
+  assert.ok(draft('Summarize the visible document.')))
 import { classify } from '../scripts/policy.mjs'
 for (const [label, text] of Object.entries({
   login: 'Sign in to ChatGPT',
   'check-permissions': 'Allow Screen & System Audio Recording',
   'needs-review': 'Take over',
   working: 'Working on the task',
-  'inspect-result': 'No games are currently live',
-  'inspect-screen': '',
+  'inspect-result': 'Task completed',
+  'inspect-screen': 'No matching items found',
 }))
   test('screen hint ' + label, () => assert.equal(classify(text), label))
 test('refuse a 600 GiB disk with the default Tahoe image', () => {

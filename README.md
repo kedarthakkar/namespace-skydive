@@ -2,12 +2,21 @@
 
 Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Cloud workspace. Cloud must stay active during execution. Your laptop can sleep once the remote Mac is signed in and permissions are set. Whole-system persistence retained the app, login and Skydive permissions across a tested cold start. Expired sessions, updates or revoked permissions may still require private sign-in or consent.
 
+## Prerequisites
+
+- **Namespace account and quota.** Your workspace needs access to private macOS Devboxes and a persistent volume limit of **at least 650 GiB per volume**. The skill requests exactly 650 GiB for the default macOS Tahoe image with `WHOLE_SYSTEM` persistence. A 600 GiB limit is too low. Ask Namespace support to raise the workspace limit before provisioning. In the tested Developer trial, raising the quota resolved the issue without a plan upgrade. Check your own workspace limits.
+- **Mac capacity.** Allow one private Medium ARM64 Mac with 6 vCPUs, 14 GiB RAM and macOS Tahoe 26.x. The default region is Illinois (`ord`), with Northern Virginia (`iad`) as an alternative. The skill checks existing Devboxes before creating one.
+- **Codex environment.** Use Linux with Node.js 24, npm, Git, the [Namespace Devbox CLI](https://get.namespace.so/devbox/install.sh) and Chromium. Set `CHROMIUM` if the executable is outside `/usr/bin/chromium`. Tesseract is optional for screen hints. Allow network access to Namespace, npm and the official OpenAI app download.
+- **Account and consent.** Use a ChatGPT account with Skydive access. On first use, sign in privately on the remote Mac and enable Accessibility and Screen & System Audio Recording for Skydive. Keep the Mac and its disk private.
+- **Budget.** Check [Namespace pricing](https://namespace.so/pricing) and set a compute limit before starting. Allow time for boot and shutdown. **Used storage remains billable while the Mac is stopped.**
+
 ## Install
 
-Place this folder under the repository's .agents/skills/namespace-skydive or under ~/.agents/skills/namespace-skydive for personal use. Start a new chat there. Use Node.js 24, npm, Chromium (set CHROMIUM to its executable if outside /usr/bin), and the [Namespace Devbox CLI](https://get.namespace.so/devbox/install.sh). Run from the skill folder.
+For a personal installation, run these commands in the Codex environment. For a project installation, use the project's `.agents/skills/namespace-skydive` directory instead. Set `NODE_USE_ENV_PROXY=1` if your network requires an environment proxy.
 
 ```sh
-export NODE_USE_ENV_PROXY=1
+git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
+cd ~/.agents/skills/namespace-skydive
 npm ci --ignore-scripts
 npm test
 devbox auth check-login || devbox login --browser=false
@@ -16,14 +25,17 @@ node scripts/provision.mjs
 
 Complete the CLI verification in a private browser. Never paste secrets into chat. Confirm Namespace pricing, the user's limit and storage charges before starting. See [SKILL.md](SKILL.md) for the full runbook.
 
-## Examples
+## Use
 
-- Use namespace-skydive to get all live NBA scores, quarter, clock and observation time. Verify against the live scoreboard.
-- Use namespace-skydive to save a unique nonce in a new TextEdit plain text file on the remote Desktop. Verify the content after reconnecting.
+Start a fresh Codex chat and replace the bracketed budget with your limit.
+
+> Use namespace-skydive to check the opening hours on the official website of the Smithsonian National Air and Space Museum in Washington, DC. Verify the hours after reconnecting and include the source. Spend up to [amount] on compute. Stop the Mac afterward and keep the disk.
+
+For a local task, ask Skydive to create a new TextEdit document on the remote Mac and verify its contents. Keep the request to one line of up to 1,000 printable ASCII characters.
 
 ## Limits
 
-Only one operator and one task at a time. The default Tahoe image needs a 650 GiB whole-system volume. A workspace capped at 600 GiB needs a quota increase. The disk can retain account sessions and other personal data. Keep it private and confirm retention after a cold start. Namespace bills used storage even when stopped. See [pricing](https://namespace.so/pricing). No public desktop endpoint is created. Local timers depend on a running Cloud environment. Namespace idle shutdown is a fallback. Estimates exclude storage, taxes and rate changes. Check the provider console after interruptions. The helper does not purchase services or delete disks.
+Use one operator and one task at a time. The disk can retain signed-in sessions and personal data. No public desktop endpoint is created. Local timers depend on a running Cloud environment. Namespace idle shutdown is a fallback. Estimates exclude storage, taxes and rate changes. Check the provider console after interruptions. The helper does not purchase services or delete disks.
 
 ## Discovery and troubleshooting
 
@@ -36,18 +48,8 @@ If the Cloud skill catalog is cached, name the skill and include the relative pa
 - A failed or truncated draft must be inspected. Clear the text in the overlay only after confirming it was never submitted. Do not remove a sent marker to retry. Never include private screenshots in Git.
 - If shutdown cannot be verified, use the Namespace console to check for running compute. Check the immutable ID before any intervention. Storage and snapshots may remain billable while stopped.
 
-## Test scope
+## Verification
 
-Run `npm test` offline after installation. The tests check target restrictions, budgets, single submission, sign-in isolation and screen classification. A release also needs a fresh Codex chat to submit a real task to Skydive and verify the outcome on the remote desktop after disconnecting and reconnecting.
+Run `npm test` after installation to check target selection, budget enforcement, submission safeguards, sign-in isolation and screen hints. These tests do not start a Mac.
 
-## Live verification runbook
-
-Tested on Node 24 and Namespace devbox 0.0.216. The same private 650 GiB whole-system Tahoe Devbox was shut down and started with a new instance ID. ChatGPT reopened signed in. A fresh Codex agent found this skill, connected to the restarted Mac and used Skydive to check ESPN’s NBA scoreboard without reinstalling, signing in or granting permissions again. The first draft stayed empty. After reconnecting, the agent verified the draft, submitted once, reconnected to verify the result and shut down the Mac. The test covered a scoreboard with upcoming games only.
-
-The restart was supervised separately from the fresh agent’s task. For future cold starts, give Codex an authorized compute limit and allow time for startup and shutdown. For example, “Use namespace-skydive on my existing private Mac to check live NBA scores. You may spend up to $2 on compute for this run. Stop the Mac afterward and keep the disk.” Adjust the amount for your budget and current pricing.
-
-1. Inspect a new screen with `node scripts/observe.mjs`. Start `node scripts/desktop.mjs interactive` in a PTY and wait for the PNG path.
-2. Click the center of the Skydive Dock icon using the coordinates from that screen. Send `open` for Control+Space. Confirm Skydive in the menu bar. Keep this connection open.
-3. Send one line beginning with `draft ` and the request. Inspect the text in the top-center overlay. If it stays empty, check other windows for misdirected text. Clear only your own unsent text. Follow the discard procedure in SKILL.md, send `key Escape`, then `quit` and reconnect before redrafting.
-4. Send `key Meta+a` and inspect the highlighted text. Send `key ArrowRight` and verify the caret. Send `submit verified` once. Watch for the task title and Stop button. The viewer disconnects automatically.
-5. Reconnect with `node scripts/observe.mjs`. Compare the final Skydive response to the source. For a live game the clock can advance between readings. Keep both timestamps when reporting a discrepancy. Record the result and shut down as described in SKILL.md.
+For a live check, follow [the cold restart procedure](SKILL.md#whole-system-acceptance-test), then have a fresh Codex chat perform a task. Confirm that the app opens without setup, Skydive acts on the Mac, and the result matches the visible source after reconnecting. Verify shutdown in Namespace.
