@@ -4,19 +4,61 @@ Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Clo
 
 ## Start in a new Codex chat
 
-A new chat may use a different Cloud computer. Your Mac can still be signed in even when that computer lacks the skill or Namespace credentials.
+Choose [First-time setup](#first-time-setup) or [Existing Mac](#existing-mac) and paste the full prompt into a Codex chat with shell and network access. Both examples authorize **up to $5 in compute** and keep the disk after shutdown. A new chat may need a Namespace login even if ChatGPT is still signed in on the Mac.
 
-**Already have a persistent Mac?** Paste this prompt into a Codex chat with shell and network access. Adjust the task and $5 compute limit before sending.
+### First-time setup
+
+Use this prompt to provision your first Mac. Check the [prerequisites](#prerequisites) first. Your workspace needs a volume quota of **at least 650 GiB**, and [storage charges](https://namespace.so/pricing) continue while the Mac is stopped.
 
 ```text
-Use namespace-skydive. If missing, clone https://github.com/kedarthakkar/namespace-skydive.git into ~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh, clone the current release into a new temporary directory and use it without overwriting the old copy. Read SKILL.md directly from the selected directory even if the catalog lacks it. Run bash scripts/setup.sh existing from there. If Namespace needs authentication, start the login flow yourself, give me the verification link and code, then wait and continue after I approve.
+Use namespace-skydive. If missing, clone
+https://github.com/kedarthakkar/namespace-skydive.git into
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh,
+clone the repo into a new temporary directory and use that copy. Read SKILL.md
+directly and follow it even if the skill is missing from the catalog.
 
-Use my existing private Namespace Mac. Do not create or replace a Devbox. Spend up to $5 on compute for this run. Have Skydive check the official Smithsonian website for the opening hours of the National Air and Space Museum in Washington, DC. Reconnect to the desktop, verify the hours against the visible source and include the source link.
+Run bash scripts/setup.sh inventory from the skill directory. If Namespace needs
+authentication, give me the verification link and code, wait for my approval, then
+continue. If setup reports "No existing Devbox", I authorize one private Mac with
+650 GiB of whole-system storage. Only then run node scripts/provision.mjs create. If a
+Devbox already exists, run bash scripts/setup.sh existing and use only a verified
+match. Never replace a Devbox or treat an error as an empty inventory.
 
-Use only Skydive for the lookup. If blocked, report the exact blocker without substituting web search or other automation. Stop the Mac after the run, confirm shutdown and keep the persistent disk.
+Spend up to $5 on compute for this run. Start the Mac, install ChatGPT if needed, and
+guide me through private sign-in and Skydive permissions. Have Skydive check the
+opening hours of the National Air and Space Museum in Washington, DC on the official
+Smithsonian website. Reconnect to the desktop, verify the hours against the visible
+source and include the source link.
+
+Use only Skydive for the lookup. If blocked, report the exact blocker without
+substituting web search or other automation. Stop the Mac you started even if the task
+fails, confirm shutdown and keep the persistent disk.
 ```
 
-**First time provisioning a Mac?** Review the [prerequisites](#prerequisites) and storage costs first. If you authorize creation, change `setup.sh existing` to `setup.sh inventory` and replace the first two sentences of the second paragraph with “Check my Namespace inventory. If it is empty, create a private Mac with 650 GiB of whole-system storage. Otherwise, verify the existing Mac before using it.”
+### Existing Mac
+
+Use this prompt to reconnect to your persistent Mac without creating another one.
+
+```text
+Use namespace-skydive. If missing, clone
+https://github.com/kedarthakkar/namespace-skydive.git into
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh,
+clone the repo into a new temporary directory and use that copy. Read SKILL.md
+directly and follow it even if the skill is missing from the catalog.
+
+Run bash scripts/setup.sh existing from the skill directory. If Namespace needs
+authentication, give me the verification link and code, wait for my approval, then
+continue. Use my existing private Namespace Mac. Do not create or replace a Devbox.
+
+Spend up to $5 on compute for this run. Have Skydive check the opening hours of the
+National Air and Space Museum in Washington, DC on the official Smithsonian website.
+Reconnect to the desktop, verify the hours against the visible source and include the
+source link.
+
+Use only Skydive for the lookup. If blocked, report the exact blocker without
+substituting web search or other automation. Stop the Mac after the run, confirm
+shutdown and keep the persistent disk.
+```
 
 ## Prerequisites
 
@@ -28,7 +70,18 @@ Use only Skydive for the lookup. If blocked, report the exact blocker without su
 
 ## Install
 
-For a personal installation, run these commands in the Codex environment. For a project installation, use the project's `.agents/skills/namespace-skydive` directory instead. Set `NODE_USE_ENV_PROXY=1` if your network requires an environment proxy.
+The chat prompts above handle installation. For manual installation in a fresh Codex environment, choose one block below. Neither block creates a Mac or starts compute.
+
+**First-time installation and inventory check**
+
+```sh
+git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
+cd ~/.agents/skills/namespace-skydive
+bash scripts/setup.sh inventory
+npm test
+```
+
+**Installation with an existing Mac**
 
 ```sh
 git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
@@ -37,7 +90,9 @@ bash scripts/setup.sh existing
 npm test
 ```
 
-Use `bash scripts/setup.sh inventory` instead if you do not yet have a Mac. Neither command starts compute. Setup installs missing npm dependencies and the Namespace CLI (0.0.216 via the official installer), then checks browser startup. If system Chromium is absent, setup downloads Chromium through Playwright. A minimal Linux image may still need browser system libraries.
+For a project installation, use the project's `.agents/skills/namespace-skydive` directory. Set `NODE_USE_ENV_PROXY=1` if your network requires an environment proxy.
+
+Setup installs missing npm dependencies and the Namespace CLI (0.0.216 via the official installer), then checks browser startup. If system Chromium is absent, setup downloads Chromium through Playwright. A minimal Linux image may still need browser system libraries.
 
 ### Namespace sign-in across environments
 
