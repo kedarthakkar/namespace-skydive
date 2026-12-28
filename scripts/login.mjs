@@ -4,6 +4,7 @@ import { fork, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import fs from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
+import { unattended } from './credentials.mjs'
 import { dir, read, save } from './state.mjs'
 
 const key = 'namespace-login'
@@ -151,7 +152,10 @@ async function main() {
 }
 
 try {
-  if (action === 'worker' && process.send) await worker()
+  if (unattended()) {
+    console.error('Interactive login disabled in unattended mode.')
+    process.exitCode = 1
+  } else if (action === 'worker' && process.send) await worker()
   else await main()
 } catch {
   console.error(

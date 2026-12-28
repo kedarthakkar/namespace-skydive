@@ -1,13 +1,10 @@
-import {
-  createClient,
-  createRegionTransport,
-  loadDefaults,
-} from '@namespacelabs/sdk'
+import { createClient, createRegionTransport } from '@namespacelabs/sdk'
 import {
   DevBoxService,
   AccessMode,
   PersistenceMode,
 } from '@namespacelabs/sdk/proto/namespace/private/devbox/devbox_pb'
+import { cliEnvironment, tokenSource } from './credentials.mjs'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -33,6 +30,7 @@ export function save(key, value) {
 }
 export function cli(...args) {
   return execFileSync('devbox', args, {
+    env: cliEnvironment(),
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 45000,
@@ -41,7 +39,7 @@ export function cli(...args) {
 export const api = createClient(
   DevBoxService,
   createRegionTransport('iad', {
-    tokenSource: loadDefaults,
+    tokenSource,
     baseUrl: 'https://private-api.iad.namespaceapis.com',
   }),
 )

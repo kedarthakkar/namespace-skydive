@@ -4,13 +4,18 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { setTimeout as delay } from 'node:timers/promises'
 import { existsSync } from 'node:fs'
+import { cliEnvironment } from './credentials.mjs'
 import { dir } from './state.mjs'
 
-export const browserPath = process.env.CHROMIUM ||
-  (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath())
+export const browserPath =
+  process.env.CHROMIUM ||
+  (existsSync('/usr/bin/chromium')
+    ? '/usr/bin/chromium'
+    : chromium.executablePath())
 
 export async function view(id, act) {
   const child = spawn('devbox', ['desktop', 'connect', id, '--no_open'], {
+    env: cliEnvironment(),
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let browser, sock, timer

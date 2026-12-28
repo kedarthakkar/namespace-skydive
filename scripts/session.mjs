@@ -1,4 +1,5 @@
-import { minutes } from './policy.mjs'
+import { tokenSource, watchdogEnvironment, unattended } from './credentials.mjs'
+import { minutes, runBudget } from './policy.mjs'
 import { api, read, save, status, running, cli, dir } from './state.mjs'
 import { createDevboxClient } from '@namespacelabs/sdk/devbox'
 import { spawn } from 'node:child_process'
@@ -64,12 +65,18 @@ async function main([cmd, cap, rate, reserve]) {
       await delay(3000)
     }
   }
-  if (cmd === 'start' || cmd === 'adopt') {
+  if (cmd === 'run' || cmd === 'start' || cmd === 'adopt') {
+    if (read('handoff')) throw Error('private sign-in pending')
+    if (cmd === 'run' && (read('task') || fs.existsSync(dir + '/sent')))
+      throw Error('check previous task')
+    if (unattended() && cmd !== 'run')
+      throw Error('use run for unattended tasks')
     const lock = dir + '/starting'
     fs.mkdirSync(lock)
     try {
       const { id, instanceId } = await status(),
         old = read('budget')
+      if (instanceId && cmd === 'run') throw Error('Mac already active')
       if (instanceId && cmd === 'start') {
         await running()
         console.log('Reconnected')
@@ -78,6 +85,12 @@ async function main([cmd, cap, rate, reserve]) {
       if (old && !old.end) throw Error('unresolved session')
       if (cmd === 'adopt' && !instanceId) throw Error('not running')
       const spent = old?.spent ?? 0
+      if (cmd === 'run') {
+        const settings = runBudget(process.env, spent, cap)
+        cap = settings.cap
+        rate = settings.rate
+        reserve = 3
+      }
       const mins = minutes(cap, rate, spent, reserve)
       const start = Date.now(),
         until = start + mins * minute
@@ -85,7 +98,7 @@ async function main([cmd, cap, rate, reserve]) {
       const child = spawn(
         process.execPath,
         [process.argv[1], 'watch', String(start)],
-        { detached: true, stdio: 'ignore' },
+        { detached: true, stdio: 'ignore', env: watchdogEnvironment() },
       )
       child.unref()
       save('budget', { id, spent, rate: +rate, start, until, pid: child.pid })
@@ -112,7 +125,7 @@ async function main([cmd, cap, rate, reserve]) {
   }
   if (cmd === 'install' || cmd === 'os') {
     const id = await running(),
-      c = createDevboxClient()
+      c = createDevboxClient({ tokenSource })
     try {
       const box = await c.devboxes.get(id)
       if (box.id !== id || box.info.state !== 'running') throw Error()
@@ -144,6 +157,10 @@ main(process.argv.slice(2)).catch((e) => {
     e.code ?? '',
     [
       'budget',
+      'use run for unattended tasks',
+      'check previous task',
+      'private sign-in pending',
+      'Mac already active',
       'unresolved session',
       'inactive',
       'target mismatch',

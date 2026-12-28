@@ -1,5 +1,17 @@
-import { api, cli, spec, validate, read, save, status, existingTarget } from './state.mjs'
+import {
+  api,
+  cli,
+  spec,
+  validate,
+  read,
+  save,
+  status,
+  existingTarget,
+} from './state.mjs'
+import { unattended } from './credentials.mjs'
 try {
+  if (unattended() && ['bind', 'create'].includes(process.argv[2]))
+    throw Error('unattended mode requires an existing private Mac')
   if (read('handoff'))
     console.log('Private sign-in pending. Wait for user confirmation.')
   cli('auth', 'check-login')
@@ -10,7 +22,8 @@ try {
   if (!read('id') && process.argv[2] === 'existing') {
     const id = existingTarget(devboxes, paginationCursor)
     const { devbox, instanceId } = await api.fetch(
-      { idOrName: id, returnActivatedInstance: true }, { timeoutMs: 12000 },
+      { idOrName: id, returnActivatedInstance: true },
+      { timeoutMs: 12000 },
     )
     validate(devbox, id)
     if (instanceId) throw Error('already active, check for another operator')
@@ -61,9 +74,16 @@ try {
     console.error(
       'Provision check failed',
       e.code ?? '',
-      ['target mismatch', 'expected one private Devbox',
-        'already active, check for another operator'].includes(e.message)
-        ? e.message : 'Check Namespace login and network access',
+      [
+        'target mismatch',
+        'expected one private Devbox',
+        'Invalid Namespace runtime credential',
+        'tmpfs required',
+        'unattended mode requires an existing private Mac',
+        'already active, check for another operator',
+      ].includes(e.message)
+        ? e.message
+        : 'Check Namespace login and network access',
     )
   process.exitCode = 1
 }

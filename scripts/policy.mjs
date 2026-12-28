@@ -52,3 +52,19 @@ export function isColdRestart(baseline, current, session) {
       session.start >= baseline.stopped,
   )
 }
+
+// A standing per-run limit may be reduced, never increased, by the request.
+export function runBudget(env, spent, requested) {
+  const cents = (value) => {
+    if (!/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(+value))
+      throw Error('budget')
+    return +value
+  }
+  const limit = cents(env.NAMESPACE_SKYDIVE_LIMIT_CENTS)
+  const rate = cents(env.NAMESPACE_SKYDIVE_RATE_CENTS)
+  const cap =
+    spent +
+    (requested === undefined ? limit : Math.min(limit, cents(requested)))
+  minutes(cap, rate, spent, 3)
+  return { cap, rate }
+}
