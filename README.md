@@ -2,6 +2,17 @@
 
 Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Cloud workspace. Cloud must stay active during execution. Your laptop can sleep once the remote Mac is signed in and permissions are set. Whole-system persistence retained the app, login and Skydive permissions across a tested cold start. Expired sessions, updates or revoked permissions may still require private sign-in or consent.
 
+## Unattended use
+
+For an existing signed-in Mac, follow the [one-time private Cloud setup](UNATTENDED.md). It installs the skill in a saved environment and uses a personal Namespace credential and per-task spending limit. Select that environment for future chats, then ask directly.
+
+```text
+Use namespace-skydive to check the opening hours of the National Air and Space
+Museum in Washington, DC on the official Smithsonian website.
+```
+
+Unattended mode never opens browser login or creates a replacement Mac. If the credential expires, refresh it in private settings. Use the interactive prompts below for initial setup or a supervised environment.
+
 ## Start in a new Codex chat
 
 Choose [First-time setup](#first-time-setup) or [Existing Mac](#existing-mac) and paste the full prompt into a Codex chat with shell and network access. Both examples authorize **up to $5 in compute** and keep the disk after shutdown. Have your Namespace account open in a browser. A new chat may need its own login even if ChatGPT is signed in on the Mac. The verification request can time out in about two minutes.
