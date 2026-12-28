@@ -4,7 +4,7 @@ Run a task with OpenAI Skydive on a private Namespace Mac from a Linux Codex Clo
 
 ## Start in a new Codex chat
 
-Choose [First-time setup](#first-time-setup) or [Existing Mac](#existing-mac) and paste the full prompt into a Codex chat with shell and network access. Both examples authorize **up to $5 in compute** and keep the disk after shutdown. A new chat may need a Namespace login even if ChatGPT is still signed in on the Mac.
+Choose [First-time setup](#first-time-setup) or [Existing Mac](#existing-mac) and paste the full prompt into a Codex chat with shell and network access. Both examples authorize **up to $5 in compute** and keep the disk after shutdown. Have your Namespace account open in a browser. A new chat may need its own login even if ChatGPT is signed in on the Mac. The verification request can time out in about two minutes.
 
 ### First-time setup
 
@@ -13,13 +13,17 @@ Use this prompt to provision your first Mac. Check the [prerequisites](#prerequi
 ```text
 Use namespace-skydive. If missing, clone
 https://github.com/kedarthakkar/namespace-skydive.git into
-~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh,
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/login.mjs,
 clone the repo into a new temporary directory and use that copy. Read SKILL.md
 directly and follow it even if the skill is missing from the catalog.
 
-Run bash scripts/setup.sh inventory from the skill directory. If Namespace needs
-authentication, give me the verification link and code, wait for my approval, then
-continue. If setup reports "No existing Devbox", I authorize one private Mac with
+Run bash scripts/setup.sh inventory by itself from the skill directory. If it
+returns NAMESPACE_LOGIN_PENDING (exit 42), immediately send me the clickable
+verification link and matching code BEFORE waiting. Then run
+bash scripts/setup.sh inventory --wait in the same environment and continue on
+success. If it times out, wait until I am ready before issuing a new link.
+
+If setup reports "No existing Devbox", I authorize one private Mac with
 650 GiB of whole-system storage. Only then run node scripts/provision.mjs create. If a
 Devbox already exists, run bash scripts/setup.sh existing and use only a verified
 match. Never replace a Devbox or treat an error as an empty inventory.
@@ -42,13 +46,17 @@ Use this prompt to reconnect to your persistent Mac without creating another one
 ```text
 Use namespace-skydive. If missing, clone
 https://github.com/kedarthakkar/namespace-skydive.git into
-~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/setup.sh,
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/login.mjs,
 clone the repo into a new temporary directory and use that copy. Read SKILL.md
 directly and follow it even if the skill is missing from the catalog.
 
-Run bash scripts/setup.sh existing from the skill directory. If Namespace needs
-authentication, give me the verification link and code, wait for my approval, then
-continue. Use my existing private Namespace Mac. Do not create or replace a Devbox.
+Run bash scripts/setup.sh existing by itself from the skill directory. If it
+returns NAMESPACE_LOGIN_PENDING (exit 42), immediately send me the clickable
+verification link and matching code BEFORE waiting. Then run
+bash scripts/setup.sh existing --wait in the same environment and continue on
+success. If it times out, wait until I am ready before issuing a new link.
+
+Use my existing private Namespace Mac. Do not create or replace a Devbox.
 
 Spend up to $5 on compute for this run. Have Skydive check the opening hours of the
 National Air and Space Museum in Washington, DC on the official Smithsonian website.
@@ -78,7 +86,6 @@ The chat prompts above handle installation. For manual installation in a fresh C
 git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
 cd ~/.agents/skills/namespace-skydive
 bash scripts/setup.sh inventory
-npm test
 ```
 
 **Installation with an existing Mac**
@@ -87,10 +94,11 @@ npm test
 git clone https://github.com/kedarthakkar/namespace-skydive.git ~/.agents/skills/namespace-skydive
 cd ~/.agents/skills/namespace-skydive
 bash scripts/setup.sh existing
-npm test
 ```
 
 For a project installation, use the project's `.agents/skills/namespace-skydive` directory. Set `NODE_USE_ENV_PROXY=1` if your network requires an environment proxy.
+
+If setup returns **exit 42**, open the printed link promptly and approve only if the code matches. The CLI waits in the background. Resume in the same environment with `bash scripts/setup.sh inventory --wait` for the first block or `bash scripts/setup.sh existing --wait` for the second. Run `npm test` after setup succeeds.
 
 Setup installs missing npm dependencies and the Namespace CLI (0.0.216 via the official installer), then checks browser startup. If system Chromium is absent, setup downloads Chromium through Playwright. A minimal Linux image may still need browser system libraries.
 
@@ -98,7 +106,7 @@ Setup installs missing npm dependencies and the Namespace CLI (0.0.216 via the o
 
 The remote Mac stores ChatGPT and macOS permissions. The Linux computer running Codex needs its own Namespace login to reach that Mac. A public clone contains no credentials.
 
-- **Interactive login** — Setup starts the CLI's browser flow when needed. Open the private link, check that the codes match and approve. Leave setup running. It checks login again before discovery. If the link expires, retry setup.
+- **Interactive login** — Setup returns the link and code before the CLI finishes. Keep the Cloud environment running while you approve. The wait command rechecks authentication before discovery. If you see **HTTP 524**, the request timed out. When ready, run setup again without `--wait` to get a fresh link. Use only the latest link and code. If no link appeared, check the CLI and network connection.
 - **Reuse** — Keep the same private Codex home, or use a trusted environment's secret manager to mount an authorized Namespace user token file read-only at `$HOME/.config/ns/token.json` before setup. Only use an environment you trust with that account. Leave the parent directory writable for the CLI cache. A token can expire or be revoked. The SDK's `NSC_TOKEN_FILE` alone did not authenticate the tested Devbox CLI. Never paste tokens into chat, Git, images or logs.
 - **Discovery** — With no local binding, existing mode accepts one stopped private Devbox named `namespace-skydive` matching the documented settings. If the inventory is ambiguous, incomplete or active, verify the target and any running work before manual binding. Local budget and submission history do not follow the Mac. Never run two operators concurrently.
 
@@ -137,4 +145,4 @@ For a live check, follow [the cold restart procedure](SKILL.md#whole-system-acce
 
 A fresh agent cloned the public repo into an isolated Linux container with Node 24, Chromium and a read-only Namespace credential. It started without the CLI, npm dependencies, local machine ID or session history. Setup installed dependencies and discovered the stopped Mac. The agent restarted it, submitted a task to Skydive, reconnected, checked the result against the official source and confirmed shutdown.
 
-A separate run with no Namespace credentials reached the real verification link and code. The browser approval step requires the account holder. Automated tests simulate approval, cancellation and failed reauthentication. They do not prove the account holder has authorized a new computer.
+In a clean container without credentials, setup returned the real CLI verification link and code before approval. Without a completed approval, the CLI reported HTTP 524 after about 125 seconds. That timing can vary. Automated tests simulate approval, cancellation and timeout. Completing a fresh browser sign-in still requires the account holder.

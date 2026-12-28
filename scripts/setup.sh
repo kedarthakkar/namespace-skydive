@@ -5,7 +5,12 @@ umask 077
 cd "$(dirname "$0")/.."
 case "${1:-existing}" in
   existing|inventory) mode=${1:-existing} ;;
-  *) echo "Usage: bash scripts/setup.sh [existing|inventory]" >&2; exit 2 ;;
+  *) echo "Usage: bash scripts/setup.sh [existing|inventory] [--wait]" >&2; exit 2 ;;
+esac
+case "${2:-}" in
+  '') login_mode=--start ;;
+  --wait) login_mode=--wait ;;
+  *) echo "Expected --start or --wait" >&2; exit 2 ;;
 esac
 export NODE_USE_ENV_PROXY=${NODE_USE_ENV_PROXY:-1}
 export PATH="$PATH:$HOME/.local/bin"
@@ -21,8 +26,14 @@ if ! command -v devbox >/dev/null; then
 fi
 devbox auth check-login --help >/dev/null
 if ! devbox auth check-login >/dev/null 2>&1; then
-  echo "Namespace sign-in required. Open the following link privately and verify the code. Keep this process running."
-  devbox login --browser=false
+  node scripts/login.mjs "$login_mode" || {
+    status=$?
+    if [[ "$status" == 42 ]]; then
+      echo "After sharing the link, run bash scripts/setup.sh $mode --wait"
+      exit 42
+    fi
+    devbox auth check-login >/dev/null 2>&1 || exit "$status"
+  }
   devbox auth check-login
 fi
 if [[ -z ${CHROMIUM:-} && ! -x /usr/bin/chromium ]]; then
