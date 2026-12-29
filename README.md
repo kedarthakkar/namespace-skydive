@@ -4,7 +4,7 @@
 
 `namespace-skydive` is a Codex skill for computer use on a private Mac hosted by Namespace. Give Codex Cloud a task, and [OpenAI Skydive](https://openai.com/index/meet-skydive/) takes control of that Mac to carry it out. You can keep working on your own computer or close your laptop.
 
-Use it to check a live scoreboard, read a dashboard in a signed-in Safari session, or draft a document in TextEdit.
+Ask Skydive to book the next Saturday appointment with your usual stylist, reserve a patio table for four before a show, or reschedule a delivery around the meetings on your calendar.
 
 ## How it works
 
@@ -15,7 +15,7 @@ Codex starts the Mac and gives Skydive your task. It disconnects while Skydive w
 After [one-time setup](SETUP.md), select your saved **namespace-skydive** environment in Codex Cloud and send one line.
 
 ```text
-Use namespace-skydive to check live NBA scores in Safari. Include the quarter and time remaining.
+Use namespace-skydive to find a patio table for four in SoHo on Resy this Friday between 6 and 8 pm. Show me the available times and cancellation terms. Stop before booking.
 ```
 
 You can send the request as plain text even when the slash menu shows no match. If the skill appears in the [Codex skill picker](https://developers.openai.com/codex/reference/slash-commands/), you can also use `$namespace-skydive` or select it from the `/` menu.
