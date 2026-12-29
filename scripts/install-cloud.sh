@@ -1,7 +1,7 @@
 set -eu
 unset NAMESPACE_SKYDIVE_TOKEN_JSON
 repo=https://github.com/kedarthakkar/namespace-skydive.git
-revision=59db3e8b2f20f7c42cb9d95edb1cf9ae75daeeb5
+revision=18cc87290535ddc0fef85b3befa04201a78810e2
 skill="$HOME/.agents/skills/namespace-skydive"
 if [ -e "$skill" ] || [ -L "$skill" ]; then
   if [ -L "$skill" ] || [ ! -d "$skill/.git" ]; then
