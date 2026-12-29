@@ -1,11 +1,9 @@
-import { cli, running, dir } from './state.mjs'
+import { cli, running, frames } from './state.mjs'
 import { classify } from './policy.mjs'
 import { execFileSync } from 'node:child_process'
-import fs from 'node:fs'
-const file = dir + '/screen.png'
 try {
   const id = await running()
-  fs.rmSync(file, { force: true })
+  const file = frames.start()
   cli('desktop', 'screenshot', id, '--file', file)
   console.log(new Date().toISOString(), file)
   try {

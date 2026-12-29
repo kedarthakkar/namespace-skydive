@@ -1,12 +1,16 @@
 import { draft } from './policy.mjs'
-import { running, dir, read, save } from './state.mjs'
+import { running, dir, frames, read, save } from './state.mjs'
 import { view } from './viewer.mjs'
 import { begin, reserve } from './ledger.mjs'
+import { inputSequence, probe } from './input.mjs'
 import { createInterface } from 'node:readline'
 async function main() {
   const id = await running()
   await view(id, async (page) => {
+    const sequence = inputSequence()
+    let probing = false
     async function action(cmd, ...args) {
+      sequence(cmd, args[0])
       const press = (key) => page.keyboard.press(key, { delay: 120 })
       const type = (text) => page.keyboard.type(text, { delay: 40 })
       const task = read('task')
@@ -51,7 +55,11 @@ async function main() {
         return type('~/workspaces/namespace-skydive/ChatGPT.app')
       if (cmd === 'legacy-path')
         return type('~/workspaces/SkydiveTest/ChatGPT.app')
-      if (cmd === 'enter' && !task) return press('Enter')
+      if (cmd === 'enter' && !task && !probing) return press('Enter')
+      if (cmd === 'probe' && !task && process.argv[2] === 'interactive') {
+        probing = true
+        return probe(page)
+      }
       if (cmd === 'draft' && args.length === 1 && draft(args[0])) {
         begin(dir, id, read('budget').instance, args[0])
         return type(args[0])
@@ -72,8 +80,7 @@ async function main() {
     async function capture() {
       await page.waitForTimeout(2000)
       if (!(await page.evaluate(() => window.ready))) throw Error()
-      await page.screenshot({ path: dir + '/screen.png' })
-      console.log(dir + '/screen.png')
+      console.log(await frames.capture(page))
     }
     await capture()
     const lines = createInterface({ input: process.stdin })

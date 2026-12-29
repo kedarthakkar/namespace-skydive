@@ -4,6 +4,7 @@ import {
   AccessMode,
   PersistenceMode,
 } from '@namespacelabs/sdk/proto/namespace/private/devbox/devbox_pb'
+import { captures } from './captures.mjs'
 import { cliEnvironment, tokenSource } from './credentials.mjs'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -22,6 +23,11 @@ export function read(key) {
     if (e.code !== 'ENOENT') throw e
   }
 }
+export const frames = captures(dir, () => {
+  const budget = read('budget')
+  return !read('handoff') && budget && !budget.end && Date.now() < budget.until
+})
+
 export function save(key, value) {
   const dest = path.join(dir, key),
     tmp = dest + '.' + process.pid

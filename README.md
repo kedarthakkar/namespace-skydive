@@ -26,7 +26,7 @@ Use this prompt to provision your first Mac. Check the [prerequisites](#prerequi
 ```text
 Use namespace-skydive. If missing, clone
 https://github.com/kedarthakkar/namespace-skydive.git into
-~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/install-devbox.sh,
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/input.mjs,
 clone the repo into a new temporary directory and use that copy. Read SKILL.md
 directly and follow it even if the skill is missing from the catalog.
 
@@ -59,7 +59,7 @@ Use this prompt to reconnect to your persistent Mac without creating another one
 ```text
 Use namespace-skydive. If missing, clone
 https://github.com/kedarthakkar/namespace-skydive.git into
-~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/install-devbox.sh,
+~/.agents/skills/namespace-skydive. If the installed copy lacks scripts/input.mjs,
 clone the repo into a new temporary directory and use that copy. Read SKILL.md
 directly and follow it even if the skill is missing from the catalog.
 
@@ -85,7 +85,7 @@ shutdown and keep the persistent disk.
 
 - **Namespace account and quota.** Your workspace needs access to private macOS Devboxes and a persistent volume limit of **at least 650 GiB per volume**. The skill requests exactly 650 GiB for the default macOS Tahoe image with `WHOLE_SYSTEM` persistence. A 600 GiB limit is too low. Ask Namespace support to raise the workspace limit before provisioning. In the tested Developer trial, raising the quota resolved the issue without a plan upgrade. Check your own workspace limits.
 - **Mac capacity.** Allow one private Medium ARM64 Mac with 6 vCPUs, 14 GiB RAM and macOS Tahoe 26.x. The default region is Illinois (`ord`), with Northern Virginia (`iad`) as an alternative. The skill checks existing Devboxes before creating one.
-- **Codex environment.** Use Linux x86_64 or arm64 with Node.js 24, npm, Git, curl, tar, gzip and GNU coreutils. Setup installs the [Namespace Devbox CLI](https://github.com/namespacelabs/devbox/releases/tag/v0.0.216) if missing. Use system Chromium when available. Set `CHROMIUM` if the executable is outside `/usr/bin/chromium`. Tesseract is optional for screen hints. Check the [Cloud network requirements](UNATTENDED.md#network-access). The remote Mac also needs access to the official OpenAI app download.
+- **Codex environment.** Use Linux x86_64 or arm64 with Node.js 24, npm, Git, curl, tar, gzip and GNU coreutils. Setup installs the [Namespace Devbox CLI](https://github.com/namespacelabs/devbox/releases/tag/v0.0.216) if missing. Use system Chromium when available. Set `CHROMIUM` if the executable is outside `/usr/bin/chromium`. Tesseract is optional for screen hints. ImageMagick is optional for private screenshot previews. Check the [Cloud network requirements](UNATTENDED.md#network-access). The remote Mac also needs access to the official OpenAI app download.
 - **Account and consent.** Use a ChatGPT account with Skydive access. On first use, sign in privately on the remote Mac and enable Accessibility and Screen & System Audio Recording for Skydive. Keep the Mac and its disk private.
 - **Budget.** Check [Namespace pricing](https://namespace.so/pricing) and set a compute limit before starting. Allow time for boot and shutdown. **Used storage remains billable while the Mac is stopped.**
 
@@ -145,6 +145,9 @@ If Codex reports the skill is unavailable, use the [new chat prompt](#start-in-a
 - Run `node scripts/provision.mjs` to check the bound target without touching the desktop. After a provider idle shutdown, use `node scripts/session.mjs stop` to close an outstanding ledger before another authorized start. The estimate conservatively includes elapsed time until this check.
 - A private handoff persists across processes. Do not clear it until the user confirms they have finished signing in and disconnected.
 - If a guest command fails to reach the Namespace gateway, use the Terminal workflow in SKILL.md. It checks the transferred script before running it. The SDK install command is optional.
+- Before the agent types a request, the interactive viewer selects a short focus marker. The agent must see it highlighted inside Skydive. If the first connection drops keystrokes, reconnect and repeat the probe before drafting. After a disconnect, an existing draft cannot be submitted in a different viewer.
+- The OCR helper requires a nearby permission request before treating an Accessibility or Screen Recording label as a permission hint. Always inspect the screen.
+- Use `node scripts/preview.mjs 1200` for a smaller screenshot or add a crop such as `1400x500+580+0`. The next capture, handoff or shutdown clears managed images. Avoid external copies. For a local cleanup after an interruption, run `node scripts/session.mjs clean` without touching the Mac.
 - A failed or truncated draft must be inspected. Clear the text in the overlay only after confirming it was never submitted. Do not remove a sent marker to retry. Never include private screenshots in Git.
 - If shutdown cannot be verified, use the Namespace console to check for running compute. Check the immutable ID before any intervention. Storage and snapshots may remain billable while stopped.
 

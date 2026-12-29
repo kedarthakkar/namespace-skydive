@@ -1,16 +1,14 @@
 // Keep the Namespace desktop credential inside this process and the VNC session.
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
-import { running, dir } from './state.mjs'
+import { running, frames } from './state.mjs'
 import { view } from './viewer.mjs'
 
 async function main() {
   if (!stdin.isTTY || !stdout.isTTY) throw Error()
   const id = await running()
   await view(id, async (page, password) => {
-    const path = dir + '/screen.png'
-    await page.screenshot({ path })
-    console.log(path)
+    console.log(await frames.capture(page))
     const prompt = createInterface({ input: stdin, output: stdout })
     try {
       const answer = await prompt.question(

@@ -21,10 +21,31 @@ export function draft(text) {
   )
 }
 export function classify(text) {
+  text = text.replace(/\s+/g, ' ')
   if (/sign in to chatgpt|continue to sign in|log in to chatgpt/i.test(text))
     return 'login'
+  // Website navigation and macOS sidebars often contain "Accessibility".
+  // Require a nearby permission request, not an isolated settings label.
+  const permission =
+    /\b(?:accessibility|screen (?:(?:&|and) system audio )?recording|screen capture)\b/gi
+  const request =
+    /\b(?:allow|grant|enable|requires?|requested|needs?|open system settings|requesting access)\b/i
+  for (const match of text.matchAll(permission)) {
+    const before = text.slice(Math.max(0, match.index - 64), match.index)
+    const after = text.slice(
+      match.index + match[0].length,
+      match.index + match[0].length + 50,
+    )
+    if (
+      request.test(before) ||
+      /^\s*(?:(?:access|permissions?)\s+)?(?:is |are )?(?:required|denied|disabled|needed)\b/i.test(
+        after,
+      )
+    )
+      return 'check-permissions'
+  }
   if (
-    /screen (?:& system audio )?recording|accessibility|screen capture/i.test(
+    /\b(?:would like|wants) to (?:control (?:this|your) computer|record (?:this|your) screen)\b/i.test(
       text,
     )
   )

@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { setTimeout as delay } from 'node:timers/promises'
 import { existsSync } from 'node:fs'
 import { cliEnvironment } from './credentials.mjs'
-import { dir } from './state.mjs'
+import { frames } from './state.mjs'
 
 export const browserPath =
   process.env.CHROMIUM ||
@@ -110,8 +110,7 @@ export async function view(id, act) {
     await act(page, password)
     await delay(1800)
     if (!(await page.evaluate(() => window.ready))) throw Error('disconnected')
-    await page.screenshot({ path: dir + '/screen.png' })
-    console.log(dir + '/screen.png')
+    console.log(await frames.capture(page))
   } finally {
     clearTimeout(timer)
     clean()

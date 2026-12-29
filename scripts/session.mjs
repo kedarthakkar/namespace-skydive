@@ -1,12 +1,19 @@
 import { tokenSource, watchdogEnvironment, unattended } from './credentials.mjs'
 import { minutes, runBudget } from './policy.mjs'
-import { api, read, save, status, running, cli, dir } from './state.mjs'
+import { api, read, save, status, running, cli, dir, frames } from './state.mjs'
 import { createDevboxClient } from '@namespacelabs/sdk/devbox'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 const minute = 60000
 async function stop() {
+  try {
+    await shutdown()
+  } finally {
+    frames.remove()
+  }
+}
+async function shutdown() {
   const { id, instanceId } = await status()
   if (instanceId) cli('shutdown', id, '--force')
   for (let n = 0; n < 20; n++) {
@@ -18,7 +25,6 @@ async function stop() {
           end: Date.now(),
           spent: b.spent + Math.ceil((Date.now() - b.start) / minute) * b.rate,
         })
-      fs.rmSync(dir + '/screen.png', { force: true })
       console.log(
         'Stopped',
         read('budget')?.spent,
@@ -31,10 +37,14 @@ async function stop() {
   throw Error('shutdown')
 }
 async function main([cmd, cap, rate, reserve]) {
+  if (cmd === 'clean') {
+    frames.remove()
+    return console.log('Cleared local screenshots')
+  }
   if (cmd === 'stop') return stop()
   if (cmd === 'handoff') {
     save('handoff', true)
-    fs.rmSync(dir + '/screen.png', { force: true })
+    frames.remove()
     return console.log('Desktop access suspended')
   }
   if (cmd === 'resume' && cap === 'user-confirmed') {
@@ -92,6 +102,7 @@ async function main([cmd, cap, rate, reserve]) {
         reserve = 3
       }
       const mins = minutes(cap, rate, spent, reserve)
+      frames.remove()
       const start = Date.now(),
         until = start + mins * minute
       save('budget', { id, spent, rate: +rate, start, until })
