@@ -1,6 +1,8 @@
 # namespace-skydive
 
-**Run desktop tasks from Codex Cloud while your laptop sleeps.** `namespace-skydive` is a Codex skill that runs [OpenAI Skydive](https://openai.com/index/meet-skydive/) on a private Mac hosted by Namespace. Skydive clicks, types and navigates apps on that Mac, leaving your own screen and keyboard free.
+**Give Skydive its own computer in the cloud.**
+
+`namespace-skydive` is a Codex skill for computer use on a private Mac hosted by Namespace. Give Codex Cloud a task, and [OpenAI Skydive](https://openai.com/index/meet-skydive/) takes control of that Mac to carry it out. You can keep working on your own computer or close your laptop.
 
 Use it to check a live scoreboard, read a dashboard in a signed-in Safari session, or draft a document in TextEdit.
 
