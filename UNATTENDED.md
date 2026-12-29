@@ -1,6 +1,8 @@
 # Unattended Codex Cloud setup
 
-Use a dedicated private environment for an **existing** Namespace Mac. Complete [first-time setup](README.md#first-time-setup) once to install ChatGPT, sign in and grant Skydive permissions. Stop the Mac and keep the disk. The steps below let a new Linux operator reach that same Mac without a browser login on every task.
+Use a dedicated private environment for an **existing** Namespace Mac. Complete [first-time setup](SETUP.md#first-time-setup) once to install ChatGPT, sign in and grant Skydive permissions. Stop the Mac and keep the disk. The steps below let a new Linux operator reach that same Mac without a browser login on every task.
+
+Already set up? [Run a task](#5-run-a-task) or [update an older installation](#upgrade-a-saved-environment). A new task in the same saved environment needs only the task request.
 
 ## Network access
 
@@ -14,29 +16,24 @@ Use a private Linux environment with Node 24, npm, Git, curl, tar, gzip, GNU cor
 
 The cluster can vary between starts. For a policy that follows cluster changes, allow `*.namespaceapis.com` and `*.nscluster.cloud` if your environment supports wildcard rules. For a narrower policy, use the exact API and cluster hosts from your environment's network diagnostics. A successful inventory check does not exercise the desktop tunnel. A blocked gateway can first show up after starting the Mac. Keep the Mac's shutdown timer active.
 
-## Upgrade a saved environment
-
-An older installer prints `devbox release v0.0.216 was not found` on any failed checksum request. The current skill verifies the archive locally. It requires no access to the external checksum host. If the download fails, check the reported HTTP status and host. Never skip hash verification.
-
-Paste this in the **setup chat for the saved environment**. Updating the project checkout alone leaves the installed skill pinned.
-
-```text
-Update this private environment from https://github.com/kedarthakkar/namespace-skydive
-on main. Read the current draft, keep the personal bindings and spend limits, and
-replace the Install script with the complete contents of scripts/install-cloud.sh.
-Keep existing network access and add github.com, release-assets.githubusercontent.com,
-registry.npmjs.org, *.namespaceapis.com and *.nscluster.cloud where missing. Keep the
-network restricted. Use the installed SKILL.md for tasks. Test the install script,
-then run bash scripts/setup.sh unattended from ~/.agents/skills/namespace-skydive
-with the saved runtime bindings if available. Report any missing binding by name.
-Do not print secrets, open a login flow, create or start a Mac, or run a paid task.
-```
-
-Review the changes, apply them to the setup chat and save for future chats after installation succeeds. Use a fresh chat for the [preflight](#4-save-and-check-a-fresh-chat). If an existing environment is already prepared, no new Namespace login is needed as long as its credential remains valid.
-
 ## 1. Install once in a private setup environment
 
-In **Scripts → Install script**, paste the entire [pinned Cloud installer](scripts/install-cloud.sh). Use the copy button in the GitHub file view. The script handles new installations and clean Git copies from this repository or its standard Cloud checkout. It stops on linked directories, unexpected origins or local edits. It skips login and never starts a Mac.
+In **Settings → Codex Cloud → Environments**, create a private environment for [this repository](https://github.com/kedarthakkar/namespace-skydive). In its setup chat, paste this once.
+
+```text
+Prepare a private Codex Cloud environment for namespace-skydive using
+https://github.com/kedarthakkar/namespace-skydive on main. Read UNATTENDED.md.
+Use scripts/install-cloud.sh as the Install script. Keep internet access
+restricted and include the required domains in the Network access section.
+Use Node 24 and system Chromium. Install the skill and verify dependencies.
+For the Start skill, direct Codex to read ~/.agents/skills/namespace-skydive/SKILL.md
+for requested tasks. Never start a Mac automatically when a chat opens.
+Prepare the personal environment variable and spending settings described
+in the guide. Leave credential entry and spending amounts to me in settings.
+Do not sign in, bind a Mac, print credentials or start compute during setup.
+```
+
+Review the draft in the environment editor and apply the changes to the setup chat. You can also configure it manually by pasting the entire [pinned Cloud installer](scripts/install-cloud.sh) into **Scripts → Install script**. The script handles new installations and clean Git copies from this repository or its standard Cloud checkout. It stops on linked directories, unexpected origins or local edits. It skips login and never starts a Mac.
 
 Require `Dependencies ready` before saving the setup. Never include login files, operator history, screenshots or a signed-in home directory in its saved snapshot.
 
@@ -60,7 +57,7 @@ Add these environment variables. The figures are examples. Choose your own autho
 | `NAMESPACE_SKYDIVE_LIMIT_CENTS` | `100` | Authorize up to $1 of estimated compute per requested run. |
 | `NAMESPACE_SKYDIVE_RATE_CENTS` | `6` | Compute price per minute in cents, rounded up. |
 
-Use positive whole cents. The timer reserves three minutes for shutdown. The example permits 13 minutes before shutdown begins. A lower cap in a task takes precedence. Each new requested run gets a fresh allowance. This is a local watchdog, not a provider billing cap. It depends on the Cloud computer staying active. Persisted storage is billed separately even when stopped.
+Use positive whole cents. The timer reserves three minutes for shutdown. The example permits 13 minutes before shutdown begins. A lower cap in a task takes precedence. Each new requested run gets a fresh allowance. A local timer triggers shutdown while the Cloud computer stays active. The provider can still bill beyond the estimate. Persisted storage is billed separately even when stopped.
 
 ## 4. Save and check a fresh chat
 
@@ -77,11 +74,40 @@ Expect a verified stopped Mac, a budget and no unfinished task. If the catalog h
 ## 5. Run a task
 
 ```text
-Use namespace-skydive to check the opening hours of the National Air and Space
-Museum in Washington, DC on the official Smithsonian website.
+$namespace-skydive Check the Washington, DC Air and Space Museum hours on the Smithsonian website.
 ```
 
-Codex should use the saved policy, start the Mac once, submit to Skydive, reconnect to verify the answer and shut down while retaining the disk. No laptop connection is needed during the run. Only run one task at a time across all chats.
+In the Codex composer, you can also type `/`, select **namespace-skydive**, and enter the task. Codex should use the saved policy, start the Mac once, submit to Skydive, reconnect to verify the answer and shut down while retaining the disk. No laptop connection is needed during the run. Only run one task at a time across all chats.
+
+## Upgrade a saved environment
+
+An older installer prints `devbox release v0.0.216 was not found` on any failed checksum request. The current skill verifies the archive locally. It requires no access to the external checksum host. If the download fails, check the reported HTTP status and host. Never skip hash verification.
+
+Paste this in the **setup chat for the saved environment**. Updating the project checkout alone leaves the installed skill pinned.
+
+```text
+Update this private environment from https://github.com/kedarthakkar/namespace-skydive
+on main. Read the current draft, keep the personal bindings and spend limits, and
+replace the Install script with the complete contents of scripts/install-cloud.sh.
+Keep existing network access and add github.com, release-assets.githubusercontent.com,
+registry.npmjs.org, *.namespaceapis.com and *.nscluster.cloud where missing. Keep the
+network restricted. Use the installed SKILL.md for tasks. Test the install script,
+then run bash scripts/setup.sh unattended from ~/.agents/skills/namespace-skydive
+with the saved runtime bindings if available. Report any missing binding by name.
+Do not print secrets, open a login flow, create or start a Mac, or run a paid task.
+```
+
+Review the changes, apply them to the setup chat and save for future chats after installation succeeds. Use a fresh chat for the [preflight](#4-save-and-check-a-fresh-chat). If an existing environment is already prepared, no new Namespace login is needed as long as its credential remains valid.
+
+## Share a clean setup
+
+In an eligible [Enterprise workspace](https://developers.openai.com/codex/environments/cloud-environments/#share-within-an-enterprise-workspace), a member with **Manage workspace environments** can make a prepared environment available to colleagues.
+
+1. Prepare a separate clean setup using the [installer](#1-install-once-in-a-private-setup-environment). Run only the dependency check before publication. Run authenticated checks in a fresh task afterward, since they can save a private Mac ID.
+2. Review the snapshot and environment-owned values. Exclude CLI login files, screenshots and any previous state in `~/.local/state/namespace-skydive`. Mark `NAMESPACE_SKYDIVE_TOKEN_JSON` as **Personal**. Review compute limits and rates with the people who will use them.
+3. Under **Privacy → Who can use**, choose the workspace. Save and publish. Each member supplies their own [personal credential](#2-supply-the-namespace-login-privately) and needs their own [configured Mac](SETUP.md#first-time-setup). Have each member [check a fresh chat](#4-save-and-check-a-fresh-chat) before running a paid task.
+
+For someone outside the workspace, share the [setup guide](SETUP.md). The public repository contains the installation instructions and code. It grants no access to your Cloud environment, Mac or accounts.
 
 ## Recovery and credential lifetime
 
