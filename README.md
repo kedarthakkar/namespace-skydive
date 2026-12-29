@@ -1,14 +1,22 @@
 # namespace-skydive
 
-In your saved **namespace-skydive** Codex Cloud environment, send one line per task.
+**Run desktop tasks from Codex Cloud while your laptop sleeps.** `namespace-skydive` is a Codex skill that runs [OpenAI Skydive](https://openai.com/index/meet-skydive/) on a private Mac hosted by Namespace. Skydive clicks, types and navigates apps on that Mac, leaving your own screen and keyboard free.
+
+Use it to check a live scoreboard, read a dashboard in a signed-in Safari session, or draft a document in TextEdit.
+
+## How it works
+
+Codex starts the Mac and gives Skydive your task. It disconnects while Skydive works, then reconnects to check the result on screen. Codex reports what it verified and shuts down the Mac. The persistent disk keeps ChatGPT installed and preserves sign-in and permissions between runs.
+
+## Try it
+
+After [one-time setup](SETUP.md), select your saved **namespace-skydive** environment in Codex Cloud and send one line.
 
 ```text
-$namespace-skydive Get the live NBA scores, including the quarter and time remaining.
+Use namespace-skydive to check live NBA scores in Safari. Include the quarter and time remaining.
 ```
 
-You can also type `/` in the [Codex composer](https://developers.openai.com/codex/reference/slash-commands/), select **namespace-skydive**, and enter your task. **You only need the setup prompts once.**
-
-Codex starts your private Namespace Mac, sends the request to OpenAI Skydive, reconnects to verify the result, then shuts down the Mac and keeps the disk. Your laptop can sleep while Codex Cloud stays active.
+You can send the request as plain text even when the slash menu shows no match. If the skill appears in the [Codex skill picker](https://developers.openai.com/codex/reference/slash-commands/), you can also use `$namespace-skydive` or select it from the `/` menu.
 
 ## Install
 
@@ -31,7 +39,7 @@ A new Mac needs a Namespace workspace with private macOS Devboxes and **at least
 
 - Each request uses your saved compute limit. You can specify a lower limit in the prompt. [Storage charges](https://namespace.so/pricing) continue while the Mac is stopped.
 - Use one task at a time per Mac. If a run is interrupted, [check its status](SETUP.md#troubleshooting) before retrying.
-- The disk retains the app, login and macOS permissions. If access expires, unattended mode stops so you can restore it privately.
+- Keep Codex Cloud active during the run. If a login expires or permissions change, unattended mode stops so you can restore access privately.
 - If the skill is missing from the menu, confirm you selected the saved environment and [check the installation](SETUP.md#troubleshooting).
 
 [Operator instructions](SKILL.md) · [Verification](SETUP.md#verification) · [Share a clean setup with your team](UNATTENDED.md#share-a-clean-setup)
