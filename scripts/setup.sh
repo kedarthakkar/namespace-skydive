@@ -21,13 +21,11 @@ node -e 'if (process.versions.node.split(".")[0] !== "24") throw Error("Use Node
 if ! node --input-type=module -e 'import "@namespacelabs/sdk"; import "playwright-core"' 2>/dev/null || [ ! -f node_modules/@novnc/novnc/core/rfb.js ]; then
   npm ci --ignore-scripts --no-audit --no-fund
 fi
-if ! command -v devbox >/dev/null; then
-  installer=$(mktemp)
-  trap 'rm -f "$installer"' EXIT
-  curl -fsSL --proto '=https' --proto-redir '=https' https://get.namespace.so/devbox/install.sh -o "$installer"
-  bash "$installer" --version 0.0.216
-fi
-devbox auth check-login --help >/dev/null
+bash scripts/install-devbox.sh
+devbox auth check-login --help >/dev/null 2>&1 || {
+  echo "The devbox executable on PATH does not support Namespace auth check-login. Check for a conflicting CLI." >&2
+  exit 1
+}
 if [[ "$mode" == prepare ]]; then
   : # Prepare packages in a clean environment, before any account is bound.
 elif [[ -v NAMESPACE_SKYDIVE_TOKEN_JSON || ${NAMESPACE_SKYDIVE_UNATTENDED:-0} == 1 ]]; then

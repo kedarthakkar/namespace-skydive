@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 process.umask(0o077)
-// The official installer uses this directory, including in fresh non-login shells.
+// Find the per-user CLI even in fresh non-login shells.
 process.env.PATH += path.delimiter + path.join(os.homedir(), '.local/bin')
 export const dir = path.join(os.homedir(), '.local/state/namespace-skydive')
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
